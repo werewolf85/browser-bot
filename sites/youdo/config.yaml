@@ -1,0 +1,179 @@
+name: "YouDo.com Automation"
+description: "Full cycle: find tasks, apply, accept orders, deliver"
+base_url: "https://youdo.com"
+headless: false  # запуск с широким браузерным интерфейсом для отладки
+approval_required: true  # запрашивать подтверждение на каждом шаге
+notify_on_completion: true
+
+variables:
+  # Заполняем при запуске
+  # email: ""
+  # password: ""
+  # response_template: "Готов выполнить задание. Опыт с Python/Django, свяжусь с вами."
+
+steps:
+  # 1. Логин или загрузка кук
+  - action: navigate
+    value: "{{base_url}}/login"
+    description: "Открыть страницу логина"
+
+  - action: load_cookies
+    description: "Попробовать загрузить куки"
+    # Если куки не загрузились — переходим к логину
+    # (в реальной реализации нужна проверка is_logged_in)
+
+  # Если не залогинен — ручной ввод (с подтверждением)
+  - action: wait_for
+    selector:
+      css: "input[type='email'], input[name='email']"
+    description: "Подождать поле email"
+    # condition: wait only if not logged in
+
+  - action: type
+    selector:
+      css: "input[type='email'], input[name='email']"
+    value: "{{email}}"
+    description: "Ввести email"
+    approval: true
+
+  - action: click
+    selector:
+      css: "button[type='submit'], button:contains('Войти')"
+    description: "Кликнуть Войти"
+    approval: true
+
+  - action: wait
+    value: 3
+    description: "Ждём загрузки страницы входа"
+
+  - action: type
+    selector:
+      css: "input[type='password'], input[name='password']"
+    value: "{{password}}"
+    description: "Ввести пароль"
+    approval: true
+
+  - action: click
+    selector:
+      css: "button[type='submit'], button:contains('Войти')"
+    description: "Отправить форму"
+    approval: true
+
+  - action: wait_for
+    selector:
+      css: ".user-menu, .profile-dropdown"
+    description: "Дождаться входа (появление меню пользователя)"
+
+  - action: save_cookies
+    description: "Сохранить куки для будущих запусков"
+
+  # 2. Переход к списку заданий
+  - action: navigate
+    value: "{{base_url}}/tasks"
+    description: "Открыть страницу с заданиями"
+
+  - action: wait_for
+    selector:
+      css: ".task-card, .task-list, .TaskCard"
+    description: "Дождаться загрузки карточек заданий"
+
+  # 3. Прокрутка для загрузки всех заданий (если бесконечный скролл)
+  - action: script
+    value: |
+      window.scrollTo(0, document.body.scrollHeight);
+      return new Promise(resolve => setTimeout(resolve, 2000));
+    description: "Прокрутить вниза для подгрузки новых заданий"
+    # Можно повторить несколько раз через цикл (в более продвинутой версии)
+
+  # 4. Парсинг списка заданий (сохраняем ссылки и данные в контекст)
+  - action: script
+    value: |
+      const tasks = Array.from(document.querySelectorAll('.task-card'));
+      return tasks.map(card => ({
+        title: card.querySelector('.task-title')?.innerText.trim(),
+        link: card.querySelector('a')?.href,
+        budget: card.querySelector('.task-budget')?.innerText.trim(),
+        id: card.dataset.taskId
+      }));
+    description: "Извлечь данные заданий"
+    # В реальном коде нужно сохранить в context['tasks']
+
+  # 5. Фильтрация (в коде Python, не в YAML)
+  #    - только без откликов
+  #    - нужная категория (Разработка)
+  #    - бюджет > N
+
+  # 6. Оставление отклика (с подтверждением на каждое задание)
+  - action: script
+    value: |
+      // Для каждой карточки нажать "Откликнуться"
+      const buttons = Array.from(document.querySelectorAll('.response-btn, button[data-action="respond"]'));
+      return buttons.length;
+    description: "Подсчитать доступные кнопки отклика"
+
+  # Вместо автоматического нажатия — показать список и запросить подтверждение
+  # Пока просто уведомим:
+  - action: script
+    value: |
+      alert(`Найдено ${document.querySelectorAll('.task-card').length} заданий. Требуется ручной отбор.`);
+    description: "Уведомить о найденных заданиях"
+    approval: true  # нужно подтверждение, чтобы продолжить
+
+  # Пока не реализуем автоматический отклик — нужно системное approve
+  # Позже реализуем логику: открыть каждое задание, заполнить форму, отправить
+
+  # 7. Мониторинг заказов (входящие подтверждения)
+  - action: navigate
+    value: "{{base_url}}/orders"
+    description: "Перейти в раздел заказов"
+    # approval: true
+
+  - action: wait_for
+    selector:
+      css: ".order-item, .order-card"
+    description: "Дождаться списка заказов"
+
+  - action: script
+    value: |
+      const newOrders = Array.from(document.querySelectorAll('.order-new, [data-status="pending"]'));
+      return newOrders.map(el => el.innerText.trim());
+    description: "Найти новые заказы (ожидающие подтверждения)"
+
+  # 8. Принятие заказа (с подтверждением)
+  - action: click
+    selector:
+      css: "button.accept-order, button[data-action='accept']"
+    description: "Принять заказ"
+    approval: true
+
+  # 9. Чат с заказчиком, обсуждение
+  - action: navigate
+    value: "{{base_url}}/orders/{{order_id}}/chat"
+    description: "Открыть чат по заказу"
+    # Здесь нужно подставить order_id из предыдущих шагов
+
+  # 10. Демонстрация/сдача заказа (загрузка файла или текст)
+  - action: navigate
+    value: "{{base_url}}/orders/{{order_id}}/deliver"
+    description: "Перейти к форме сдачи"
+
+  - action: type
+    selector:
+      css: "textarea[name='message']"
+    value: "Задание выполнено. Файлы во вложении."
+    description: "Ввести комментарий"
+
+  - action: click
+    selector:
+      css: "input[type='file'], input[name='attachment']"
+    description: "Прикрепить файл (заглушка)"
+    # Нужна реализация загрузки файла
+
+  - action: click
+    selector:
+      css: "button[type='submit'], button:contains('Сдать')"
+    description: "Отправить заказ"
+    approval: true
+
+  - action: screenshot
+    description: "Скриншот подтверждения"

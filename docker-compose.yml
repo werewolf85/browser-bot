@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  browser-bot:
+    build: .
+    container_name: browser-bot
+    environment:
+      # Copy from .env or set here
+      # TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      # TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID}
+      # SESSION_DIR: /app/data/sessions
+      # COOKIES_DIR: /app/data/cookies
+      # SCREENSHOTS_DIR: /app/data/screenshots
+      # LOGS_DIR: /app/data/logs
+      - BROWSER=${BROWSER:-visible}
+      - MIN_TYPING_DELAY=${MIN_TYPING_DELAY:-50}
+      - MAX_TYPING_DELAY=${MAX_TYPING_DELAY:-200}
+    volumes:
+      - ./data:/app/data
+      - ./sites:/app/sites
+      - ./profiles:/app/profiles:ro  # optional: custom profiles
+    working_dir: /app
+    # For Chrome to work in container, may need additional flags
+    # cap_add:
+    #   - SYS_ADMIN
+    # security_opt:
+    #   - seccomp:unconfined
+    restart: unless-stopped
+    # Interactive mode if not headless
+    stdin_open: true
+    tty: true

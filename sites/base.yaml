@@ -1,0 +1,72 @@
+# Base template for any website automation
+# Copy this to sites/youdo/config.yaml and customize
+
+name: "Site Name"
+description: "Brief description of automation"
+base_url: "https://example.com"
+headless: true
+approval_required: false
+notify_on_completion: false
+
+variables:
+  # Define credentials and dynamic values here
+  # username: ""
+  # password: ""
+
+# Step sequence
+steps:
+  # - action: navigate
+  #   value: "{{base_url}}/login"
+  #   description: "Open login page"
+
+  # - action: wait_for
+  #   selector:
+  #     css: "input[name='username']"
+  #   description: "Wait for username field"
+
+  # - action: type
+  #   selector:
+  #     css: "input[name='username']"
+  #   value: "{{username}}"
+  #   description: "Enter username"
+  #   approval: true
+
+  # - action: type
+  #   selector:
+  #     css: "input[name='password']"
+  #   value: "{{password}}"
+  #   description: "Enter password"
+  #   approval: true
+
+  # - action: click
+  #   selector:
+  #     css: "button[type='submit']"
+  #   description: "Submit login"
+  #   approval: true
+
+  # - action: save_cookies
+  #   description: "Save cookies for future sessions"
+
+  # - action: wait_for
+  #   selector:
+  #     css: ".user-menu"
+  #   description: "Wait for login confirmation"
+
+# Selector reference:
+# action: one of [navigate, click, type, wait, wait_for, screenshot, save_cookies, load_cookies, script, extract]
+# selector: (optional) CSS, XPath, or dict with css/xpath/id/class
+# value: (optional) text to type, URL to navigate, seconds to wait
+# description: human-readable note
+# approval: (optional) require user confirmation before executing
+# delay_min / delay_max: (optional) human-like delay after action
+
+# Conditionals:
+#   if:
+#     var: "is_logged_in"
+#     equals: true
+#   Then step only runs if context['is_logged_in'] == True
+
+# Custom functions (advanced):
+#   action: "my_custom_function"
+#   Where my_custom_function is registered in context before running workflow:
+#     context['my_custom_function'] = lambda browser, context, step: ...

@@ -1,0 +1,95 @@
+name: "Gmail Sender Example"
+description: "Automatically send email via Gmail (Selenium example)"
+session_id: "gmail_session"
+headless: false  # set to true for background
+approval_required: true  # ask before sensitive actions
+notify_on_completion: true
+
+variables:
+  # Credentials: fill these in or pass via context
+  # email: "your@gmail.com"
+  # password: "your_app_password"
+  recipient: "example@example.com"
+  subject: "Test from Browser Bot"
+  message: "This is an automated message sent by browser-bot framework."
+
+steps:
+  - action: navigate
+    value: "https://mail.google.com"
+    description: "Open Gmail"
+
+  - action: wait
+    value: 2
+    description: "Wait for page load"
+
+  - action: type
+    selector:
+      css: "input[type='email']"
+    value: "{{email}}"
+    description: "Enter email"
+    approval: true
+
+  - action: click
+    selector:
+      css: "#identifierNext"
+    description: "Click Next"
+    approval: true
+
+  - action: wait
+    value: 3
+    description: "Wait for password field"
+
+  - action: type
+    selector:
+      css: "input[type='password']"
+    value: "{{password}}"
+    description: "Enter password"
+    approval: true
+
+  - action: click
+    selector:
+      css: "#passwordNext"
+    description: "Submit password"
+    approval: true
+
+  - action: wait_for
+    selector:
+      css: ".aic"  # compose button
+    description: "Wait for inbox to load"
+
+  - action: click
+    selector:
+      css: ".aic .z0"  # Compose button
+    description: "Open compose window"
+
+  - action: wait_for
+    selector:
+      css: "textarea[name='to']"
+    description: "Wait for recipient field"
+
+  - action: type
+    selector:
+      css: "textarea[name='to']"
+    value: "{{recipient}}"
+    description: "Enter recipient"
+
+  - action: type
+    selector:
+      name: "subjectbox"
+    value: "{{subject}}"
+    description: "Enter subject"
+
+  - action: type
+    selector:
+      css: "div[aria-label='Message Body']"
+    value: "{{message}}"
+    description: "Enter message body"
+
+  - action: click
+    selector:
+      css: "div[aria-label='Send']"
+    description: "Send email"
+    approval: true
+
+  - action: screenshot
+    description: "Capture final state"

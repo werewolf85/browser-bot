@@ -1,0 +1,28 @@
+[project]
+name = "browser-bot"
+version = "0.1.0"
+description = "Universal browser automation framework"
+requires-python = ">=3.10"
+authors = [{name = "Proxima", email = "user@example.com"}]
+dependencies = [
+    "selenium>=4.21.0",
+    "undetected-chromedriver>=3.5.5",
+    "python-dotenv>=1.0.0",
+    "pyyaml>=6.0",
+    "aiosqlite>=2.0.0",
+    "httpx>=0.27.0",
+    "tenacity>=8.0.0",
+    "rich>=13.0.0",
+    "click>=8.1.0",
+]
+
+[project.scripts]
+browser-bot = "cli.main:main"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["*"]
